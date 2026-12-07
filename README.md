@@ -4,7 +4,13 @@ BepInEx 5 plugin for Nuclear Option. Allows the aircraft's takeoff theme to play
 
 Changes only the music call in `Aircraft.CheckRadarAlt` to allow replay. Keeps the game's local-player, landing-gear, disabled-aircraft, fade and music-priority rules. Higher-priority music or an active crossfade can still prevent playback. Normal game music volume applies.
 
-## Build
+## Install a release
+
+Requires Nuclear Option and BepInEx 5. Download `TakeoffMusicReplay.zip` from this repository's GitHub Releases. Extract it and copy `TakeoffMusicReplay.dll` into the game's `BepInEx\plugins\TakeoffMusicReplay\` folder while the game is closed. No .NET SDK is needed to use a release.
+
+Launch through BepInEx. Delete the plugin DLL to uninstall. A NOMM listing is planned; inclusion has not yet been confirmed.
+
+## Build from source
 
 Requires .NET SDK and an installed copy of Nuclear Option with BepInEx 5.
 
@@ -14,7 +20,7 @@ dotnet build -c Release
 dotnet build -c Release '-p:GameDir=D:\SteamLibrary\steamapps\common\Nuclear Option'
 ```
 
-## Install
+## Install from source
 
 On Windows, install BepInEx 5 and the .NET SDK, then close the game. From this project's folder, run:
 
@@ -48,3 +54,11 @@ No game assemblies or music assets are included.
 5. Confirm menu and nuclear-event music behave normally.
 
 Future game updates may require rebuilding or updating the patch. Patch failure is logged and the plugin removes its patches.
+
+Gameplay audio and NOMM import verification must be completed before the first stable release. Compatibility with other music mods has not been verified.
+
+## Publishing and license
+
+See [PUBLISHING.md](PUBLISHING.md) for release packaging and NOMNOM submission. Licensed under [MIT](LICENSE). Nuclear Option, its assemblies, and its music are not included and are not covered by this license.
+
+Created with substantial AI assistance, including code generation and build preparation.
