@@ -1,17 +1,18 @@
 [CmdletBinding()]
 param(
-    [string]$GameDir,
+    [Alias('GamePath')][string]$GameDir,
     [string]$GitHubOwner = 'wolf-jonathan',
     [string]$Repository = 'nuclear-option-music-replay',
     [string]$Author = 'wolf-jonathan',
     [string]$GameVersion
 )
 
+$repo = Split-Path $PSScriptRoot -Parent
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 
 # Build locally: proprietary game assemblies must never be committed or uploaded.
-$project = Join-Path $PSScriptRoot 'TakeoffMusicReplay.csproj'
+$project = Join-Path $repo 'src\TakeoffMusicReplay.csproj'
 [xml]$projectXml = Get-Content -LiteralPath $project -Raw
 $version = [string]$projectXml.Project.PropertyGroup.Version
 $buildArguments = @('build', $project, '-c', 'Release', '--nologo')
@@ -19,15 +20,15 @@ if ($GameDir) { $buildArguments += "-p:GameDir=$GameDir" }
 & dotnet @buildArguments
 if ($LASTEXITCODE -ne 0) { throw 'Build failed; no release package created.' }
 
-$dll = Join-Path $PSScriptRoot 'bin\Release\net472\TakeoffMusicReplay.dll'
+$dll = Join-Path $repo 'src\bin\Release\net472\TakeoffMusicReplay.dll'
 $assemblyVersion = [Reflection.AssemblyName]::GetAssemblyName($dll).Version
 if ($assemblyVersion -ne [version]"$version.0") { throw 'Assembly and project versions disagree.' }
-$dist = Join-Path $PSScriptRoot 'dist'
+$dist = Join-Path $repo "artifacts\$version"
 New-Item -ItemType Directory -Path $dist -Force | Out-Null
 $archive = Join-Path $dist 'TakeoffMusicReplay.zip'
 # Explicit allowlist: no game DLLs, debug symbols, credentials, or local paths.
-$files = @($dll, (Join-Path $PSScriptRoot 'README.md'),
-    (Join-Path $PSScriptRoot 'LICENSE'), (Join-Path $PSScriptRoot 'CHANGELOG.md'))
+$files = @($dll, (Join-Path $repo 'README.md'),
+    (Join-Path $repo 'LICENSE'), (Join-Path $repo 'CHANGELOG.md'))
 Compress-Archive -LiteralPath $files -DestinationPath $archive -Force
 $hash = (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant()
 "$hash  TakeoffMusicReplay.zip" | Set-Content (Join-Path $dist 'SHA256SUMS.txt') -Encoding ascii
@@ -66,3 +67,4 @@ Write-Host "Packaged version $version in $dist"
 if (-not $GameVersion) {
     Write-Warning 'Manifest draft generated without gameVersion. Rerun with -GameVersion after verifying compatibility in game before submitting to NOMNOM.'
 }
+

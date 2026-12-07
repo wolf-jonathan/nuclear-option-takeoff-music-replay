@@ -1,8 +1,9 @@
 [CmdletBinding(SupportsShouldProcess)]
 param(
-    [string]$GameDir
+    [Alias('GamePath')][string]$GameDir
 )
 
+$repo = Split-Path $PSScriptRoot -Parent
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 
@@ -38,7 +39,7 @@ foreach ($required in @('NuclearOption.exe', 'BepInEx\core\BepInEx.dll', 'BepInE
         throw "Missing $required. Select a Nuclear Option installation with BepInEx 5 installed."
     }
 }
-if (Get-Process -Name NuclearOption -ErrorAction SilentlyContinue) {
+if (-not $WhatIfPreference -and (Get-Process -Name NuclearOption -ErrorAction SilentlyContinue)) {
     throw 'Close Nuclear Option before installing.'
 }
 
@@ -47,10 +48,11 @@ if ($PSCmdlet.ShouldProcess($destination, 'Build Release and install Takeoff Mus
     if (-not (Get-Command dotnet -ErrorAction SilentlyContinue)) {
         throw 'Install the .NET SDK to build this plugin.'
     }
-    & dotnet build (Join-Path $PSScriptRoot 'TakeoffMusicReplay.csproj') -c Release "-p:GameDir=$GameDir" --nologo
+    & dotnet build (Join-Path $repo 'src\TakeoffMusicReplay.csproj') -c Release "-p:GameDir=$GameDir" --nologo
     if ($LASTEXITCODE -ne 0) { throw 'Build failed; plugin was not installed.' }
-    $source = Join-Path $PSScriptRoot 'bin\Release\net472\TakeoffMusicReplay.dll'
+    $source = Join-Path $repo 'src\bin\Release\net472\TakeoffMusicReplay.dll'
     New-Item -ItemType Directory -Path (Split-Path -Parent $destination) -Force | Out-Null
     Copy-Item -LiteralPath $source -Destination $destination -Force
     Write-Host "Installed: $destination"
 }
+

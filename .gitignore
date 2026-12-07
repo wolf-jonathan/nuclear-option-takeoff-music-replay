@@ -2,6 +2,7 @@ bin/
 obj/
 .tools/
 dist/
+artifacts/
 .vs/
 .idea/
 *.user
