@@ -1,12 +1,12 @@
 # Takeoff Music Replay
 
-A BepInEx 5 mod for Nuclear Option that lets aircraft takeoff music play on subsequent takeoffs.
+A BepInEx 5 mod for Nuclear Option that plays takeoff music once per aircraft life, including after respawning in the same frame.
 
 ## Features
 
-- Replay the takeoff theme after landing and taking off again.
-- Replay the theme after respawning in the same aircraft type.
-- Preserve the game's music priorities, fades, and takeoff conditions.
+- Play the theme on the first eligible takeoff of each aircraft life.
+- Reset eligibility when respawning, including in the same aircraft type.
+- Ignore landing bounces and later takeoffs in the same life. Preserve music priorities, fades, and takeoff conditions.
 
 The mod changes local music playback. Aircraft behavior and networking are unchanged.
 
@@ -16,7 +16,7 @@ See [LICENSE](LICENSE) for the MIT license.
 
 ## Known limitations
 
-- Higher-priority music or an active crossfade can prevent playback.
+- The first eligible takeoff consumes the life's music allowance. Higher-priority music or an active crossfade can prevent playback; later takeoffs in that life do not retry.
 - The game's trigger requires deployed landing gear and a local aircraft that is not disabled.
 - Multiplayer and compatibility with other music mods require validation.
 - Game updates may require rebuilding or updating the patch.
@@ -67,13 +67,13 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\build.ps1
 
 Output: `src\bin\Release\net472\TakeoffMusicReplay.dll`.
 
-For a custom installation, pass `-GamePath` to the build script. Game references have Copy Local disabled; game DLLs must remain outside release artifacts. Follow [the in-game testing guide](docs/TESTING.md) to validate playback and NOMM installation.
+For a custom installation, pass `-GamePath` to the build script. Game references have Copy Local disabled; game DLLs must remain outside release artifacts. Run `dotnet run --project tests/TakeoffChecks` for the playback regression checks. These use the real wrapper with game API stubs and do not replace gameplay testing. Follow [the in-game testing guide](docs/TESTING.md) to validate playback and NOMM installation.
 
 ## Compatibility and implementation
 
 The plugin targets BepInEx 5 and .NET Framework 4.7.2. A successful build alone does not establish gameplay compatibility. The supported game version must be recorded after testing.
 
-A Harmony transpiler replaces the single `MusicManager.CrossFadeMusic` call inside `Aircraft.CheckRadarAlt` with a wrapper that sets `allowReplay` to `true`. Other arguments and takeoff checks are preserved. Menu and event music calls are unchanged. If the expected call cannot be found exactly once, the plugin logs the patch error and removes its patches.
+A Harmony transpiler replaces the single `MusicManager.CrossFadeMusic` call inside `Aircraft.CheckRadarAlt` with a wrapper that sets `allowReplay` to `true`. The wrapper tracks aircraft instances with weak references and allows one non-null music request per instance. A new aircraft life can replay the same clip. Other arguments and takeoff checks are preserved. Menu and event music calls are unchanged. If the expected call cannot be found exactly once, the plugin logs the patch error and removes its patches.
 
 ## Releases and contributions
 
@@ -84,3 +84,4 @@ This project was developed with substantial AI assistance, including code genera
 ## Uninstall
 
 Close the game and remove `BepInEx\plugins\TakeoffMusicReplay\TakeoffMusicReplay.dll`.
+

@@ -49,7 +49,7 @@ if ($GameVersion) {
 $manifest = [ordered]@{
     id = 'TakeoffMusicReplay'
     displayName = 'Takeoff Music Replay'
-    description = 'Replay aircraft takeoff music on subsequent takeoffs.'
+    description = 'Play aircraft takeoff music once per aircraft life, including after respawning in the same frame.'
     tags = @('QoL', 'Audio')
     urls = @(@{ name = 'info'; url = $repoUrl })
     authors = @($Author)

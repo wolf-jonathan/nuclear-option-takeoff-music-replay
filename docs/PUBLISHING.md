@@ -17,7 +17,7 @@ The script creates `artifacts\<version>\TakeoffMusicReplay.zip`, `artifacts\<ver
 
 ## GitHub
 
-Publish the source under the MIT license. Create a GitHub release tagged `v1.0.0` (or the corresponding new version). Upload `TakeoffMusicReplay.zip` as the first release asset; upload `SHA256SUMS.txt` afterward. The registry explicitly selects the ZIP by filename. Keep that filename constant across releases.
+Publish the source under the MIT license. Create a GitHub release tagged `v1.0.1` (or the corresponding new version). Upload `TakeoffMusicReplay.zip` as the first release asset; upload `SHA256SUMS.txt` afterward. The registry explicitly selects the ZIP by filename. Keep that filename constant across releases.
 
 Release notes should describe behavior, the game/BepInEx versions actually tested, and any known limitations. Mark an unverified build as a prerelease rather than claiming gameplay verification. Do not submit its generated `release` artifact to the registry until verification is complete.
 
@@ -34,4 +34,5 @@ After publishing the release:
 The generated manifest identifies this as a client plugin, enables release discovery, and declares `isAiAssisted: "True"`. The code and build workflow were created with substantial AI assistance. BepInEx is installed by NOMM; this plugin has no additional mod dependencies.
 
 Before requesting inclusion, test importing the ZIP through NOMM's local-file installation, then launch the game and repeat the audio checks. Registry inclusion and compatibility with other music mods are not yet verified.
+
 
